@@ -1,0 +1,43 @@
+{
+  "name": "Multi-Language Dev Container with Services",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "runArgs": [
+    "--cap-add=SYS_PTRACE",
+    "--security-opt",
+    "seccomp=unconfined"
+  ],
+  "remoteUser": "devuser",
+  "forwardPorts": [
+    3000,
+    5000,
+    8080,
+    8000,
+    4200,
+    5432,
+    3306,
+    6379,
+    8025
+  ],
+  "portsAttributes": {
+    "5432": {
+      "label": "PostgreSQL"
+    },
+    "3306": {
+      "label": "MySQL"
+    },
+    "6379": {
+      "label": "Redis"
+    },
+    "8025": {
+      "label": "Mailhog UI"
+    }
+  },
+  "postCreateCommand": "echo 'Dev container with services ready!'",
+  "customizations": {
+    "jetbrains": {
+      "backend": "IntelliJIdea"
+    }
+  }
+}

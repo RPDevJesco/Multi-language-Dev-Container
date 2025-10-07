@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # Main development container
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/workspace:cached
+    command: sleep infinity
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    networks:
+      - devnetwork
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/devdb
+      - REDIS_URL=redis://redis:6379
+      - MYSQL_URL=mysql://root:password@mysql:3306/devdb
+
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: devdb
+    networks:
+      - devnetwork
+    ports:
+      - "5432:5432"
+
+  # MySQL database (alternative)
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    volumes:
+      - mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: devdb
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: password
+    networks:
+      - devnetwork
+    ports:
+      - "3306:3306"
+
+  # Redis cache
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - devnetwork
+    ports:
+      - "6379:6379"
+
+  # MongoDB (optional, uncomment if needed)
+  # mongodb:
+  #   image: mongo:7
+  #   restart: unless-stopped
+  #   volumes:
+  #     - mongo-data:/data/db
+  #   environment:
+  #     MONGO_INITDB_ROOT_USERNAME: root
+  #     MONGO_INITDB_ROOT_PASSWORD: password
+  #   networks:
+  #     - devnetwork
+  #   ports:
+  #     - "27017:27017"
+
+  # Mailhog for email testing (optional, uncomment if needed)
+  # mailhog:
+  #   image: mailhog/mailhog
+  #   restart: unless-stopped
+  #   networks:
+  #     - devnetwork
+  #   ports:
+  #     - "1025:1025"  # SMTP
+  #     - "8025:8025"  # Web UI
+
+volumes:
+  postgres-data:
+  mysql-data:
+  redis-data:
+  # mongo-data:
+
+networks:
+  devnetwork:
+    driver: bridge
